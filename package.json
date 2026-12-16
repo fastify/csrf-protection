@@ -53,7 +53,7 @@
   ],
   "dependencies": {
     "@fastify/csrf": "^8.0.0",
-    "@fastify/error": "^4.0.0",
+    "@fastify/error": "^5.0.0",
     "fastify-plugin": "^6.0.0"
   },
   "devDependencies": {
