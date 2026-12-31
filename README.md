@@ -75,6 +75,37 @@ fastify.route({
 })
 ```
 
+#### Cookie tossing
+
+In cookie mode, the CSRF secret is stored in a cookie. If an attacker can set cookies for your
+application's host (for example, from an untrusted sibling subdomain), they may be able to fixate
+the CSRF secret cookie. When sibling subdomains are not trusted, use the `__Host-` cookie prefix
+and `secure` cookies:
+
+```js
+fastify.register(require('@fastify/cookie'))
+fastify.register(require('@fastify/csrf-protection'), {
+  cookieKey: '__Host-_csrf',
+  cookieOpts: {
+    path: '/',
+    sameSite: true,
+    httpOnly: true,
+    secure: true
+  }
+})
+```
+
+Browsers only accept `__Host-` cookies when they are `Secure`, have `Path=/`, and do not specify a
+`Domain` attribute. This prevents sibling subdomains from setting the cookie. `__Host-` requires
+HTTPS.
+
+Signing the cookie with `cookieOpts.signed` prevents tampering with its value, but it does not bind
+the secret to a user. An attacker who can set cookies for the host can still fixate a valid signed
+cookie obtained from their own session, so signing alone does not prevent cookie tossing.
+
+Alternatively, use [`getUserInfo`](#module-options) with `csrfOpts.hmacKey` to bind tokens to
+user-specific information, or use one of the server-side [session plugins](#module-options).
+
 ### Use with [`@fastify/session`](https://github.com/fastify/session)
 
 If you use `@fastify/csrf-protection` with `@fastify/session`, the CSRF secret will be added to the session.
